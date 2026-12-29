@@ -20,7 +20,7 @@ const copyFields: [keyof Copy,string,boolean?,number?][]=[
 const details:[keyof Copy,string,boolean?,number?][]=[['phone','Primary number',false,10],['alternate','Second number',false,10],['whatsapp','WhatsApp number',false,10],['gst','GSTIN'],['address','Address',true],['coords','Map latitude, longitude'],['hours','Opening hours'],['closed','Closed days'],['rating','Google rating'],['ratingCount','Google review count'],['terms','Ordering, delivery and returns',true],['seoTitle','Browser and search title',true,110],['seoDescription','Search description',true,270]]
 const labels:Record<string,string>={categories:'Category carousel',bulk:'Bulk section',about:'Our story',reviews:'Reviews',faq:'FAQs',visit:'Store directions',online:'Online payments'}
 
-export default function Studio({signOut}:{signOut:string}){
+export default function Studio({signOut,onExit}:{signOut:string;onExit?:()=>void}){
   const [draft,set]=useState<StoreConfig|null>(null),[saved,remember]=useState<StoreConfig|null>(null)
   const [version,rev]=useState(0),[previous,hasPrevious]=useState(false),[mode,setMode]=useState('')
   const [busy,wait]=useState(false),[uploads,num]=useState(0),[error,fail]=useState(''),[notice,say]=useState('')
@@ -119,13 +119,13 @@ export default function Studio({signOut}:{signOut:string}){
   const filtered=list.map((_,i)=>i).filter(i=>!find.trim()||(tab===0?[d.products[i].title,d.products[i].brand,d.categories[d.products[i].category]?.name].join(' '):tab===1?d.categories[i].name:d.offers[i].title).toLowerCase().includes(find.trim().toLowerCase()))
   return <main className="studio">
     <aside>
-      <Logo/><span className="owner-tag">Owner dashboard</span>
+      <Logo/><span className="owner-tag">{onExit?'Owner demo':'Owner dashboard'}</span>
       <div className="studio-nav">{panels.map(([title,Icon],i)=><button key={title} disabled={lock} aria-pressed={tab===i} onClick={()=>navigate(i)}><Icon size={19}/>{title}</button>)}</div>
-      <a className="log-out" href={signOut} target="_top"><LogOut size={18}/>Sign out</a>
+      <a className="log-out" href={signOut} target="_top" onClick={e=>{if(onExit){e.preventDefault();if(!dirty||confirm('Discard unsaved changes and sign out?'))onExit()}}}><LogOut size={18}/>Sign out</a>
     </aside>
     <div className="workspace">
       <div className="toolbar">
-        <a href="/" target="_blank" rel="noreferrer" className="text-link">View shop</a>
+        <a href={onExit?'../':'/'} target="_blank" rel="noreferrer" className="text-link">View shop</a>
         <span className="save-state">{uploads?'Uploading…':dirty?'Unsaved changes':'Saved'}</span>
         {dirty&&<button className="minor" disabled={lock} onClick={()=>{if(confirm('Discard all unsaved changes?')){set(saved);navigate(tab)}}}>Discard</button>}
         <button className="btn dark" onClick={()=>save()} disabled={!dirty||lock}><Save size={18}/>{busy?'Saving…':'Save changes'}</button>
@@ -219,16 +219,16 @@ export default function Studio({signOut}:{signOut:string}){
           {pairEditor('questions','Frequently asked questions')}{pairEditor('reviews','Customer reviews')}
         </>}
         {tab===4&&<>
-          <div className="block"><h3>Checkout</h3><Toggle label="Allow online payments when configured" value={d.sections.online} on={v=>mutate(x=>x.sections.online=v)}/>
-            <p>{mode==='off'?'Razorpay keys are not configured. Customers can request prices or order via WhatsApp.':'Razorpay is in '+mode+' mode.'} Merchant credentials stay in server settings.</p></div>
+          <div className="block"><h3>Checkout</h3><Toggle label={onExit?'Show sample UPI and card options':'Allow online payments when configured'} value={d.sections.online} on={v=>mutate(x=>x.sections.online=v)}/>
+            {onExit?<p>Sample orders are saved in this browser only. No payments are processed.</p>:<p>{mode==='off'?'Razorpay keys are not configured. Customers can request prices or order via WhatsApp.':'Razorpay is in '+mode+' mode.'} Merchant credentials stay in server settings.</p>}</div>
           <div className="block"><h3>Contact & search</h3><p>Enter ten-digit Indian phone numbers. Update the FAQs and store description when hours or contact details change.</p><div className="fields">{form(details)}</div></div>
           <div className="block"><h3>Version history</h3><p>Version {version}. Restore the shop as it was just before the last save. This does not affect order records.</p>
             <button className="plain-btn" disabled={!previous||dirty} onClick={()=>save(true)}><RotateCcw size={16}/>Restore previous version</button></div>
         </>}
-        {tab===5&&<div className="block"><p>Last 150 online orders, newest first. WhatsApp enquiries stay in WhatsApp.</p>{orders.length===0&&<p className="blank">No online orders yet.</p>}
-          {orders.map(o=><details key={o.receipt}><summary>{o.customer} · {money(o.amount)} · {o.status.replace('_',' ')}</summary>
-            <p>{new Date(o.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST · <a className="text-link" href={'tel:+91'+o.phone}>{o.phone}</a></p>
-            {(JSON.parse(o.items) as {title:string;quantity:number;pricePaise:number}[]).map((line,i)=><p key={i}>{line.quantity} × {line.title} · {money(line.pricePaise)} each</p>)}
+        {tab===5&&<div className="block"><p>{onExit?'Sample orders in this browser, newest first. Choose Refresh to see new orders.':'Last 150 online orders, newest first. WhatsApp enquiries stay in WhatsApp.'}</p>{orders.length===0&&<p className="blank">No orders yet.</p>}
+          {orders.map(o=><details key={o.receipt}><summary>{o.customer} · {o.amount?money(o.amount):'Quote'} · {o.status.replace('_',' ')}</summary>
+            <p>{new Date(o.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST {o.phone&&<a className="text-link" href={'tel:+91'+o.phone}>{o.phone}</a>}</p>
+            {(JSON.parse(o.items) as {title:string;quantity:number;pricePaise:number}[]).map((line,i)=><p key={i}>{line.quantity} × {line.title} · {line.pricePaise?money(line.pricePaise)+' each':'By enquiry'}</p>)}
             <p>Reference {o.receipt} {o.paymentId}</p>
           </details>)}
         </div>}

@@ -29,7 +29,7 @@ async function request(data:object){
   return parsed
 }
 export function Checkout({data,cart,settings,total,lines,complete,dialog}:{
-  data:ShopData;cart:Cart;settings:Settings;total:number;lines:string;complete:()=>void;dialog: React.RefObject<HTMLDialogElement|null>
+  data:ShopData;cart:Cart;settings:Settings;total:number;lines:string;complete:()=>void;finish?:()=>void;dialog: React.RefObject<HTMLDialogElement|null>
 }) {
   const whatsapp=contact(data.copy),item=(id:string)=>data.products.find(x=>x.id===id),brand=data.copy.name+' '+data.copy.sub
   const [name,setName]=useState('')

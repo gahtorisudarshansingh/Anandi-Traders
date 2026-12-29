@@ -35,7 +35,7 @@ async function signed(message:string, signature:string, secret:string) {
 
 const createSchema = z.object({
   action:z.literal('create'),
-  cart:z.record(z.string().min(1).max(25), z.number().int().min(1).max(999)),
+  cart:z.record(z.string().regex(/^[a-z][a-z0-9-]{0,55}$/), z.number().int().min(1).max(999)),
   name:z.string().trim().min(2).max(80),
   phone:z.string().regex(/^[6-9]\d{9}$/),
   expected:z.number().int().positive(),

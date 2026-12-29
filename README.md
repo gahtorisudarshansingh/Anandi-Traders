@@ -1,20 +1,20 @@
 # Anandi Traders · Stationery Hub
 
-[**Open the live Anandi Traders website**](https://anandi-traders-haldwani.brainypetunia.chatgpt.site/) · [Shop shortcut](https://gahtorisudarshansingh.github.io/Anandi-Traders/) · [Owner guide](OWNER-GUIDE.md)
-
-A responsive stationery catalogue for Haldwani with eight categories, 24 initial products, four photo positions per product, search, favourites and a cart.
+[**Open the GitHub Pages shop demo**](https://gahtorisudarshansingh.github.io/Anandi-Traders/) · [Owner guide](OWNER-GUIDE.md)
 
 ![Anandi Traders stationery collection](public/images/hero.webp)
 
-## GitHub Pages links
+## Interactive shop demo
 
-The repository publishes two static shortcuts from `docs/`. The root opens the live storefront. The `admin/` shortcut opens its owner sign-in page. They share one store, catalogue and dashboard. GitHub Pages handles no credentials, customer data or checkout. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) apply.
+GitHub Pages serves the project directly from `docs/`. Browse 25 sample products in nine categories, search the catalogue, save favourites, view galleries and complete a simulated checkout. The demo uses illustrative prices and does not take payment, submit orders or send messages.
 
-If the production domain changes, update the fixed destination in `scripts/build-pages.mjs`, run `npm run pages` and commit the generated pages. The host must serve the storefront at the root and the protected dashboard at `/admin`. No incoming parameters are copied.
+The separate owner demo uses a presentation code. This is a local screen lock for demonstrations. It cannot authorize real server operations. Keep all real credentials and private information out of the demo. Owner edits, schedules, images and sample orders are stored in the current browser profile using IndexedDB. Open both pages in the same browser profile to show how a price change updates the storefront. A new browser starts with the published sample catalogue. Clearing site data resets local edits.
+
+Use Node 24, run `npm run install:ci`, then `npm run pages` and commit the generated `docs/` directory to publish a revised starter catalogue. Set sample inventory in `demo/data.ts`. The Pages build uses a local data adapter and simulated checkout. The separate server application below is outside the demo. See [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
 ## Server application
 
-The full application uses Vinext, React, TypeScript, Cloudflare Workers, D1 and R2. It includes an owner dashboard, editable catalogue, photo uploads, sale scheduling, WhatsApp enquiries and optional Razorpay checkout for store pickup. Production credentials, site identity, saved edits and customer orders are excluded. Owner edits appear on the live site after saving and refreshing.
+The full application uses Vinext, React, TypeScript, Cloudflare Workers, D1 and R2. It includes an owner dashboard, editable catalogue, photo uploads, sale scheduling, WhatsApp enquiries and optional Razorpay checkout for store pickup. Production credentials, site identity, saved edits and customer orders are excluded. The production database and demo data are separate.
 
 ## Store information and activation checklist
 

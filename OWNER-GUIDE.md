@@ -1,5 +1,13 @@
 # Anandi Traders · Owner guide
 
+## GitHub Pages demonstration
+
+Open the owner link provided by the presenter and enter the presentation code. Never enter an account password. Choose **View shop** to open the storefront in the same browser profile. Choose **Save changes** to apply catalogue and design edits. Return to the shop tab to show them. Each browser profile has its own local copy.
+
+To demonstrate orders, add an item, choose **Checkout**, select a sample payment method and place a demo order. In the dashboard open **Orders** and choose **Refresh**. No payment or customer details are required. Sign out of the owner screen after presenting.
+
+## Separate server application
+
 Open the shop’s `/admin` address in a browser and sign in with the ChatGPT account that owns the site. If you are already signed in, the dashboard opens directly. Bookmark the admin address. There is no dashboard link on the customer site.
 
 ## Manage your shop
@@ -20,4 +28,3 @@ The site starts with enquiries, pickup and delivery requests. Online checkout re
 ## Access
 
 The owner login is tied to the site creator’s account. If a different person will operate the shop, configure their verified ChatGPT login email as the server secret `STORE_OWNER_EMAIL` and give that account site access before handover. Redeploy after changing the server setting. Store credentials and hosting permissions remain separate from the shop editing dashboard. Do not share the creator’s password.
-

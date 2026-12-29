@@ -18,15 +18,8 @@ export function Amount({label,value,on,percent=false}:{label:string;value:number
 export function Toggle({label,value,on}:{label:string;value:boolean;on:(b:boolean)=>void}){
   return <label className="toggle"><input type="checkbox" checked={value} onChange={e=>on(e.target.checked)}/><span/>{label}</label>
 }
-export async function api(path:string,body?:object|Blob){
-  const photo=body instanceof Blob
-  const res=await fetch('/api/manage'+path,{method:body?'POST':'GET',cache:'no-store',
-    headers:{'x-store-edit':'1','content-type':photo?'image/webp':'application/json'},
-    body:photo?body:body?JSON.stringify(body):undefined})
-  const result=await res.json().catch(()=>({error:'The server could not save your changes.'})) as Record<string,unknown>
-  if(!res.ok||result.error)throw Error(String(result.error||'Request failed. Please try again.'))
-  return result
-}
+import {api} from './api'
+export {api}
 export function Upload({url,label,on,pending}:{url:string,label:string,on:(s:string)=>void,pending:(n:number)=>void}){
   const input=useRef<HTMLInputElement>(null)
   const [error,setError]=useState(''),[busy,setBusy]=useState(false)
