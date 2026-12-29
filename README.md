@@ -1,27 +1,20 @@
 # Anandi Traders · Stationery Hub
 
-[**Open the live Anandi Traders website**](https://anandi-traders-haldwani.brainypetunia.chatgpt.site/) · [GitHub Pages demo](https://gahtorisudarshansingh.github.io/Anandi-Traders/) · [Owner guide](OWNER-GUIDE.md)
+[**Open the live Anandi Traders website**](https://anandi-traders-haldwani.brainypetunia.chatgpt.site/) · [Shop shortcut](https://gahtorisudarshansingh.github.io/Anandi-Traders/) · [Owner guide](OWNER-GUIDE.md)
 
 A responsive stationery catalogue for Haldwani with eight categories, 24 initial products, four photo positions per product, search, favourites and a cart.
 
 ![Anandi Traders stationery collection](public/images/hero.webp)
 
-## GitHub Pages demo
+## GitHub Pages links
 
-The demo uses a snapshot of the starter catalogue. It runs entirely in the browser and has no order submission, contact form, sign-in or payment processing. The demo lets you try searching, filtering, opening galleries and reviewing a sample cart or wholesale list. Reloading clears the selections.
+The repository publishes two static shortcuts from `docs/`. The root opens the live storefront. The `admin/` shortcut opens its owner sign-in page. They share one store, catalogue and dashboard. GitHub Pages handles no credentials, customer data or checkout. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) apply.
 
-To rebuild the static demo, use Node 24 with npm, then run the following commands.
-
-```sh
-npm run install:ci
-npm run pages
-```
-
-Commit the updated `docs/` folder to `main`. GitHub Pages serves that folder directly. The build adapts asset paths for the repository URL and keeps checkout processing out of the static bundle.
+If the production domain changes, update the fixed destination in `scripts/build-pages.mjs`, run `npm run pages` and commit the generated pages. The host must serve the storefront at the root and the protected dashboard at `/admin`. No incoming parameters are copied.
 
 ## Server application
 
-The full application uses Vinext, React, TypeScript, Cloudflare Workers, D1 and R2. It includes an owner dashboard, editable catalogue, photo uploads, sale scheduling, WhatsApp enquiries and optional Razorpay checkout for store pickup. Production credentials, site identity, saved edits and customer orders are excluded. Server-side edits do not automatically change the demo.
+The full application uses Vinext, React, TypeScript, Cloudflare Workers, D1 and R2. It includes an owner dashboard, editable catalogue, photo uploads, sale scheduling, WhatsApp enquiries and optional Razorpay checkout for store pickup. Production credentials, site identity, saved edits and customer orders are excluded. Owner edits appear on the live site after saving and refreshing.
 
 ## Store information and activation checklist
 

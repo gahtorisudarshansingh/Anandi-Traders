@@ -7,13 +7,8 @@ import {ProductGallery} from './gallery'
 import {Logo, WhatsApp, Stars, Rating, Rays, Collage} from './art'
 import {Checkout} from './checkout'
 
-// The Pages bundle is compiled separately from the server application.
-declare const __PROJECT_DEMO__: boolean
-const IS_PROJECT_PREVIEW=typeof __PROJECT_DEMO__!=='undefined' && __PROJECT_DEMO__
-const sourceURL='https://github.com/gahtorisudarshansingh/Anandi-Traders'
-
 type Panel = 'cart'|'checkout'|'wish'|'detail'|'search'|'bulk'|'menu'|'info'|'photo'
-const headings:Record<Panel,string> = {cart:'Your cart',checkout:IS_PROJECT_PREVIEW?'Cart preview':'Checkout',wish:'Wishlist',detail:'Product details',search:'Search the shop',bulk:IS_PROJECT_PREVIEW?'Bulk list preview':'Bulk enquiry',menu:'Menu',info:IS_PROJECT_PREVIEW?'About this project':'Ordering & privacy',photo:'Inside Anandi Traders'}
+const headings:Record<Panel,string> = {cart:'Your cart',checkout:'Checkout',wish:'Wishlist',detail:'Product details',search:'Search the shop',bulk:'Bulk enquiry',menu:'Menu',info:'Ordering & privacy',photo:'Inside Anandi Traders'}
 
 const countOf=(value:number)=>Math.max(1,Math.min(999,Math.trunc(value)||1))
 function Counter({n,set,name}:{n:number,set:(v:number)=>void,name:string}){
@@ -70,7 +65,7 @@ export default function Shop({data}:{data:ShopData}){
   const results=products.filter(p=>query.trim().toLowerCase().split(/\s+/).every(term=>
     [p.title,p.brand,categories[p.category].name,p.details].join(' ').toLowerCase().includes(term.replace(/s$/,''))))
   useEffect(()=>{
-    if(!IS_PROJECT_PREVIEW)try {
+    try {
       const data=JSON.parse(localStorage.getItem('anandi-v1')||'{}')
       const valid:Cart={}
       for(const p of products)if(Number.isInteger(data.cart?.[p.id])&&data.cart[p.id]>0)valid[p.id]=countOf(data.cart[p.id])
@@ -96,7 +91,7 @@ export default function Shop({data}:{data:ShopData}){
     window.addEventListener('scroll',position,{passive:true})
     return ()=>{observer.disconnect();document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',esc);window.removeEventListener('scroll',position);clearTimeout(timer.current)}
   },[])
-  useEffect(()=>{if(ready&&!IS_PROJECT_PREVIEW)try{localStorage.setItem('anandi-v1',JSON.stringify({cart,wish}))}catch{}},[ready,cart,wish])
+  useEffect(()=>{if(ready)try{localStorage.setItem('anandi-v1',JSON.stringify({cart,wish}))}catch{}},[ready,cart,wish])
   useEffect(()=>{
     if(panel){
       if(!dialog.current?.open)dialog.current?.showModal()
@@ -154,7 +149,6 @@ export default function Shop({data}:{data:ShopData}){
   </div>)}</div>
   return <div className="store-shell" style={{'--orange':c.heroColor,'--cream':c.background} as CSSProperties}>
     <a className="skip" href="#products">Skip to products</a>
-    {IS_PROJECT_PREVIEW&&<div className="project-note"><span>Interactive demo · No orders or payments</span><a href="https://anandi-traders-haldwani.brainypetunia.chatgpt.site/" target="_blank" rel="noreferrer">Live website</a><a href={sourceURL} target="_blank" rel="noreferrer">Source code</a></div>}
     {c.announcement&&<div className="announcement">{c.announcement}</div>}
     {offers.length>0&&<div className="sale-strip">{offers.map((o,i)=><button key={i} onClick={()=>shop(-1,i)}><b>{o.title}</b> {o.text} <u>Shop offer</u></button>)}</div>}
     <header>
@@ -193,7 +187,7 @@ export default function Shop({data}:{data:ShopData}){
             <p>{c.intro}</p>
             <div className="actions">
               <button className="btn brand" onClick={()=>shop()}><ShoppingBag size={21}/>{c.shopLabel}</button>
-              <button className="btn outline" onClick={()=>show('bulk')}>{IS_PROJECT_PREVIEW?<Boxes size={22}/>:<WhatsApp size={22}/>}{c.bulkLabel}</button>
+              <button className="btn outline" onClick={()=>show('bulk')}><WhatsApp size={22}/>{c.bulkLabel}</button>
             </div>
             {sections.reviews&&reviews.length>0&&<Rating copy={c}/>}
           </div>
@@ -226,7 +220,7 @@ export default function Shop({data}:{data:ShopData}){
             </button>
             {fav(p)}
             <div className="buy">
-              {settings.prices[p.id]?<b className="actual-price">{money(settings.prices[p.id])}{Math.max(p.mrp,p.price)>settings.prices[p.id]&&<del>{money(Math.max(p.mrp,p.price))}</del>}</b>:<button className="ask" onClick={()=>inspect(p)}>{IS_PROJECT_PREVIEW?'Details':'Get price'}</button>}
+              {settings.prices[p.id]?<b className="actual-price">{money(settings.prices[p.id])}{Math.max(p.mrp,p.price)>settings.prices[p.id]&&<del>{money(Math.max(p.mrp,p.price))}</del>}</b>:<button className="ask" onClick={()=>inspect(p)}>Get price</button>}
               <button className="add" aria-label={'Add '+p.title+' to cart'} onClick={()=>add(p)}>{cart[p.id]?<Check size={17}/>:<Plus size={17}/>} {cart[p.id]?'Add more':'Add to cart'}</button>
             </div>
           </article>)}
@@ -242,7 +236,7 @@ export default function Shop({data}:{data:ShopData}){
             <h2>{c.bulkTitle}</h2>
             <p>{c.bulkText}</p>
             <div className="points"><span><PackageOpen/>Bulk rates</span><span><FileText/>GST invoices</span></div>
-            <button className="btn dark" onClick={()=>show('bulk')}>{IS_PROJECT_PREVIEW?<><Boxes/>Preview a bulk list</>:<><WhatsApp/>Request a quote</>}</button>
+            <button className="btn dark" onClick={()=>show('bulk')}><WhatsApp/>Request a quote</button>
           </div>
         </div>
       </section>}
@@ -282,8 +276,8 @@ export default function Shop({data}:{data:ShopData}){
     </main>
     <footer><div className="wrap">
       <div className="foot-top"><Logo copy={c}/><div><b>Shop</b><button onClick={()=>shop()}>All products</button><button onClick={()=>show('bulk')}>Bulk orders</button><button onClick={()=>show('wish')}>Wishlist</button></div>
-      <div><b>Help</b>{sections.faq&&<a href="#faq">FAQs</a>}{sections.visit&&<a href="#visit">Find the shop</a>}<button onClick={()=>show('info')}>{IS_PROJECT_PREVIEW?'About this project':'Ordering & privacy'}</button></div>
-      {IS_PROJECT_PREVIEW?<div><b>Project</b><a href={sourceURL}>GitHub repository</a><a href="#home">Back to top</a></div>:<div><b>Contact</b><a href={'tel:+91'+c.phone}>{phoneText(c.phone)}</a><a href={'tel:+91'+c.alternate}>{phoneText(c.alternate)}</a><a href={whatsapp('Hello '+shortName+'! I have a stationery enquiry.')} target="_blank" rel="noreferrer">WhatsApp</a></div>}</div>
+      <div><b>Help</b>{sections.faq&&<a href="#faq">FAQs</a>}{sections.visit&&<a href="#visit">Find the shop</a>}<button onClick={()=>show('info')}>Ordering & privacy</button></div>
+      <div><b>Contact</b><a href={'tel:+91'+c.phone}>{phoneText(c.phone)}</a><a href={'tel:+91'+c.alternate}>{phoneText(c.alternate)}</a><a href={whatsapp('Hello '+shortName+'! I have a stationery enquiry.')} target="_blank" rel="noreferrer">WhatsApp</a></div></div>
       <div className="foot-base"><span>© {new Date().getFullYear()} {shortName}</span><span>GSTIN {c.gst}</span></div>
     </div></footer>
     <div className={'toast '+(toast?'on':'')} role="status">
@@ -302,14 +296,8 @@ export default function Shop({data}:{data:ShopData}){
             <button onClick={()=>shop()}>Shop all products</button>
             {navLinks.map(([id,label])=><a key={id} href={'#'+id} onClick={()=>show(null)}>{label}</a>)}
             <button onClick={()=>show('wish')}>Wishlist ({wish.length})</button>
-            <button onClick={()=>show('bulk')}>{IS_PROJECT_PREVIEW?<><Boxes/>Bulk list</>:<><WhatsApp/> Bulk enquiry</>}</button></div>}
-          {panel==='bulk'&&(IS_PROJECT_PREVIEW?<div className="checkout">
-            <p>This preview shows how quantities from the cart become a wholesale list. Nothing is sent to the shop.</p>
-            <div className="checkout-lines example-list">
-              {lines||'Example list\n20 × School notebook\n10 × Ballpoint pen\n5 × Watercolour set'}
-            </div>
-            <button className="btn brand wide" onClick={()=>shop()}>Explore catalogue</button>
-          </div>:<Bulk lines={lines} copy={c}/>)}
+            <button onClick={()=>show('bulk')}><WhatsApp/> Bulk enquiry</button></div>}
+          {panel==='bulk'&&<Bulk lines={lines} copy={c}/>}
           {panel==='cart'&&(count?<><div className="list">{entries.map(([id,n])=>{
             const p=item(id)!
             return <div className="row" key={id}>
@@ -318,17 +306,12 @@ export default function Shop({data}:{data:ShopData}){
               <div className="remove">{settings.prices[id]?money(n*settings.prices[id]):null}<button className="icon" aria-label={'Remove '+p.title} onClick={()=>setQuantity(id,0)}><Trash2 size={18}/></button></div>
             </div>
           })}</div><button className="text-link keep" onClick={()=>show(null)}>Continue shopping</button></>:empty('Your cart is empty','Add stationery to make a shopping list or request a quote.'))}
-          {panel==='checkout'&&(IS_PROJECT_PREVIEW?<div className="checkout">
-            <div className="checkout-lines example-list">{lines}</div>
-            <p>You’ve reached the end of the demo. No order was placed and no payment details are collected.</p>
-            <button className="btn dark wide" onClick={()=>show('cart')}>Edit cart</button>
-            <button className="btn outline wide" onClick={()=>shop()}>Browse catalogue</button>
-          </div>:<Checkout data={data} dialog={dialog} cart={cart} lines={lines} total={total} settings={settings} complete={()=>setCart({})}/>)}
+          {panel==='checkout'&&<Checkout data={data} dialog={dialog} cart={cart} lines={lines} total={total} settings={settings} complete={()=>setCart({})}/>}
           {panel==='wish'&&(wish.length?listItems(wish.map(id=>item(id)!)):empty('Save your favourites','Tap the heart on a product to keep it here for later.'))}
           {panel==='search'&&<>
             <label className="search-input"><Search size={22}/><input ref={search} type="search" aria-label="Search by product or brand" placeholder="Search notebooks, DOMS, NCERT…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
             <p className="small" aria-live="polite">{query.trim()?results.length+' matching products':'Explore the catalogue'}</p>
-            {results.length?listItems(results):<div className="empty"><p>{IS_PROJECT_PREVIEW?'No matches. Try a different product or brand.':'Can’t find it? Send the shop your list.'}</p><button className="btn dark" onClick={()=>show('bulk')}>{IS_PROJECT_PREVIEW?'Preview a list':'Ask the shop'}</button></div>}
+            {results.length?listItems(results):<div className="empty"><p>Can’t find it? Send the shop your list.</p><button className="btn dark" onClick={()=>show('bulk')}>Ask the shop</button></div>}
           </>}
           {panel==='detail'&&<div className="detail">
             <ProductGallery product={current}>{fav(current)}{promo(current)}</ProductGallery>
@@ -337,22 +320,21 @@ export default function Shop({data}:{data:ShopData}){
             <div className="detail-line"><b>{settings.prices[current.id]?money(settings.prices[current.id]*qty):'Price on request'}</b>
               <Counter name={current.title} n={qty} set={setQty}/></div>
             <button className="btn brand wide" onClick={()=>add(current,qty)}><ShoppingBag size={19}/>Add to cart</button>
-            {!IS_PROJECT_PREVIEW&&<a className="btn outline wide" href={whatsapp("Hello "+shortName+"! Please share the price and stock for "+qty+" × "+current.title+" ("+current.brand+").")} target="_blank" rel="noreferrer"><WhatsApp/>Check price & stock</a>}
+            <a className="btn outline wide" href={whatsapp("Hello "+shortName+"! Please share the price and stock for "+qty+" × "+current.title+" ("+current.brand+").")} target="_blank" rel="noreferrer"><WhatsApp/>Check price & stock</a>
             <p className="small">{c.photoNote}</p>
           </div>}
           {panel==='photo'&&<div className="photo"><img src={photos[photo][0]} alt={photos[photo][1]}/><p>{photos[photo][1]}</p>
             <div className="controls"><button className="circle" aria-label="Previous photo" onClick={()=>setPhoto((photo+photos.length-1)%photos.length)}><ChevronLeft/></button><button className="circle" aria-label="Next photo" onClick={()=>setPhoto((photo+1)%photos.length)}><ChevronRight/></button></div></div>}
-          {panel==='info'&&IS_PROJECT_PREVIEW&&<div className="info"><h3>Anandi Traders</h3><p>Try the product search, category filters, image galleries, wishlist and shopping cart. This GitHub Pages project runs in your browser. Your selections reset when you reload.</p><p>The production app keeps owner access, enquiries and payments separate from this demo.</p><a className="btn dark" href={sourceURL}>View the project</a></div>}
-          {panel==='info'&&!IS_PROJECT_PREVIEW&&<div className="info"><h3>Prices & fulfilment</h3><p>{c.terms}</p>
+          {panel==='info'&&<div className="info"><h3>Prices & fulfilment</h3><p>{c.terms}</p>
             <h3>Your information</h3><p>This browser stores your wishlist and cart. Clear site data to remove both. WhatsApp opens with a draft you can review before sending to the shop.</p>
             <p>For online pickup payments, the store records your name, mobile number, items, total and payment reference for fulfilment. Razorpay collects payment details. For order changes or data enquiries, call the shop.</p>
             <a className="btn outline" href={'tel:+91'+c.phone}><Phone size={18}/>{phoneText(c.phone)}</a></div>}
         </div>
         {panel==='cart'&&count>0&&<div className="cart-base">
           <div><b>{count} {count===1?'item':'items'}</b><b>{total?money(total):'Price on request'}</b></div>
-          {IS_PROJECT_PREVIEW?<p>Review the sample cart. Ordering is disabled in this demo.</p>:!total&&<p>Confirm the total and stock with the shop before paying.</p>}
-          <button className="btn brand wide" onClick={()=>show('checkout')}><ShoppingCart size={20}/>{IS_PROJECT_PREVIEW?"Preview checkout":"Checkout"}</button>
-          <button className="btn outline wide" onClick={()=>show('bulk')}>{IS_PROJECT_PREVIEW?<><Boxes/>Preview bulk list</>:<><WhatsApp/>Get a bulk quote</>}</button>
+          {!total&&<p>Confirm the total and stock with the shop before paying.</p>}
+          <button className="btn brand wide" onClick={()=>show('checkout')}><ShoppingCart size={20}/>Checkout</button>
+          <button className="btn outline wide" onClick={()=>show('bulk')}><WhatsApp/>Get a bulk quote</button>
         </div>}
       </div>}
     </dialog>
