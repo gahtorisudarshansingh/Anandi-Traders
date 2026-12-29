@@ -1,0 +1,5 @@
+.project-note{padding:8px 4%;background:#1e1e1d;color:#fff;display:flex;align-items:center;justify-content:center;gap:20px;font-size:.9rem;line-height:1.35;text-align:center}
+.project-note a{color:#ffdf65;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.example-list{white-space:pre-line;line-height:1.85;margin:18px 0}
+@media(max-width:550px){.project-note{padding:7px 3%;font-size:.8rem;gap:4px 10px;flex-wrap:wrap}}
+

@@ -1,0 +1,28 @@
+.store-shell .brand{background:color-mix(in srgb,var(--orange) 96%,#6c0e00)}
+.store-shell .brand:hover{background:color-mix(in srgb,var(--orange) 82%,#190c00)}
+.store-shell .paper:not(#bulk){background-color:var(--cream)}
+.store-shell .hero-replacement{width:100%;max-height:500px;object-fit:cover;border-radius:25px}
+.store-shell h1.long-title{font-size:clamp(2.6rem,4.6vw,4.25rem);white-space:normal;overflow-wrap:anywhere}
+.store-shell .logo img{object-fit:contain}
+.announcement,.sale-strip{text-align:center;background:var(--ink);color:white;display:flex;justify-content:center;align-items:center;gap:8px;font-size:.96rem;flex-wrap:wrap;padding:9px 5%;overflow-wrap:anywhere}
+.sale-strip{background:#ffdf64;color:var(--ink);gap:5px 26px}
+.sale-strip button{line-height:1.5}
+.sale-strip b{margin-right:5px}.sale-strip u{margin-left:6px;text-underline-offset:3px}
+.discount{position:absolute;top:12px;left:12px;border-radius:8px;padding:4px 10px;font-size:.83rem;font-weight:740;background:#ffdc57}
+.actual-price{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+.actual-price del{font-size:.85rem;font-weight:500;color:#75716a}
+.buy{flex-wrap:wrap}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 22px}
+.thumbs button{aspect-ratio:1.23;border:1px solid #dedad4;border-radius:11px;padding:6px;display:grid;place-items:center;min-width:0;position:relative;overflow:hidden}
+.thumbs button[aria-pressed=true]{border:2px solid var(--orange)}
+.thumbs button:disabled{color:#b5b2ad;background:#f9f8f6;border:1px dashed #d9d7d3;opacity:1}
+.thumbs img{width:88%;height:88%;object-fit:contain;position:absolute}
+.expand-photo{width:100%;height:100%;display:grid;place-items:center;cursor:zoom-in}
+.expand-photo svg{position:absolute;bottom:15px;right:16px}
+.zoom{inset:0;margin:auto;height:fit-content;max-height:94dvh;width:min(95%,840px);border-radius:19px;padding:28px}
+.zoom[open]{animation:arrive .32s var(--ease)}
+.zoom>img{width:100%;max-height:72dvh;object-fit:contain}
+.zoom>.icon{position:absolute;top:8px;right:10px;background:white;border-radius:50%}
+.zoom .controls{margin-top:16px;justify-content:center}
+.product-img img[src^="/api/"],.category img[src^="/api/"],.row-photo img[src^="/api/"],.bulk-art img[src^="/api/"]{mix-blend-mode:normal}
+@media(max-width:760px){.store-shell h1.long-title{font-size:9vw}.store-shell .hero-replacement{width:94%;max-height:330px}.discount{left:6px;top:8px;font-size:.75rem;padding:4px 7px}}

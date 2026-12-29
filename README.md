@@ -1,0 +1,68 @@
+# Anandi Traders · Stationery Hub
+
+[**Open the live Anandi Traders website**](https://anandi-traders-haldwani.brainypetunia.chatgpt.site/) · [GitHub Pages demo](https://gahtorisudarshansingh.github.io/Anandi-Traders/) · [Owner guide](OWNER-GUIDE.md)
+
+A responsive stationery catalogue for Haldwani with eight categories, 24 initial products, four photo positions per product, search, favourites and a cart.
+
+![Anandi Traders stationery collection](public/images/hero.webp)
+
+## GitHub Pages demo
+
+The demo uses a snapshot of the starter catalogue. It runs entirely in the browser and has no order submission, contact form, sign-in or payment processing. The demo lets you try searching, filtering, opening galleries and reviewing a sample cart or wholesale list. Reloading clears the selections.
+
+To rebuild the static demo, use Node 24 with npm, then run the following commands.
+
+```sh
+npm run install:ci
+npm run pages
+```
+
+Commit the updated `docs/` folder to `main`. GitHub Pages serves that folder directly. The build adapts asset paths for the repository URL and keeps checkout processing out of the static bundle.
+
+## Server application
+
+The full application uses Vinext, React, TypeScript, Cloudflare Workers, D1 and R2. It includes an owner dashboard, editable catalogue, photo uploads, sale scheduling, WhatsApp enquiries and optional Razorpay checkout for store pickup. Production credentials, site identity, saved edits and customer orders are excluded. Server-side edits do not automatically change the demo.
+
+## Store information and activation checklist
+
+- Confirm available products and exact variants. The generated product photos illustrate categories and may differ from stock. Replace them with current shop images as available. Confirm permission for public use of the supplied photos and review excerpts.
+- Check the two phone numbers and the Saturday closure with the shop. The site uses the primary Google Maps schedule in the supplied dossier. Google’s rating and review count are a snapshot from that material.
+- Approve the store’s terms, returns, cancellations, privacy and delivery arrangements. The site quotes delivery on request. It does not advertise the older promotional banners.
+- The WhatsApp buttons open drafts addressed to +91 95368 65844. Shoppers review and send them themselves. WhatsApp enquiries are not recorded as paid orders.
+
+## Managing the shop
+
+See `OWNER-GUIDE.md` for the dashboard. The shop uses D1 for saved shop data and orders, R2 for uploaded photos, and Sites sign-in for owner access. The `/admin` page and management API require the verified identity associated with the server secret `STORE_OWNER_EMAIL`. The owner email must match the authorised ChatGPT account. The runtime trusts identity headers supplied by Sites. Never expose this Worker directly on another host without equivalent authenticated identity enforcement and removal of all client-supplied identity headers.
+
+Use **Products** to set all selling prices in rupees. The first save creates the shop record. The catalogue in `app/catalog.ts` and `app/model.ts` supplies initial values only. The optional `SHOP_PRICES_PAISE` variable can seed an unsaved shop. It is ignored once the shop has been saved. The CSV file lists the original product IDs. The source files contain the initial catalogue. Changes in the dashboard live in the hosted database.
+
+Use Node 24 and npm for development. Run `npm run install:ci`, then build and apply both local migrations as described below. To exercise the local Sites login simulator, place `STORE_OWNER_EMAIL="seedy@sites.test"` in an ignored `.dev.vars` file for local development only. Run `npm run dev` and visit the printed local address followed by `/admin`. The simulator is for local testing only. Keep real secrets in the hosting environment.
+
+A cart with any unpriced line goes to enquiry. The online payment ceiling is ₹1,00,000 per order and quantities are limited to 999 per item. For larger purchases use the bulk enquiry form.
+
+## Online payments
+
+1. Use the shop’s Razorpay merchant account. Start with test credentials. Set the Worker secrets `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` through the hosting environment’s secret settings. Never include a merchant secret in browser code, source control, email or chat. For local development use an ignored `.dev.vars` file.
+2. Configure the store’s test prices. A pickup cart with all lines priced and a configured key enables the payment button. Confirm the test label. The API in `app/api/checkout/route.ts` computes totals, creates the provider order, saves it to D1, verifies the checkout signature and checks for a captured INR payment with the expected order and amount.
+3. Enable automatic capture in the merchant account or establish a capture process. On a host reachable by Razorpay, subscribe to `payment.captured` with the HTTPS endpoint `/api/checkout`. Set a separate matching `RAZORPAY_WEBHOOK_SECRET` on the server. Private previews normally require sign-in and cannot receive public webhooks. The callback verification flow works independently. Reconcile pending orders in the merchant dashboard before fulfilling or requesting another payment.
+4. Test successful and cancelled checkouts, a payment that remains pending and delayed webhook delivery in the merchant test environment. Ensure the shop can access its orders. Reconcile the test amounts and verify pickup communications. Only then replace the test keys and webhook settings with the merchant’s live values and approved prices.
+5. Use the dashboard’s **Orders** section or the hosting database viewer to inspect `shop_orders`. Only rows marked `paid` represent confirmed live captures. Test records are marked `test_pending` or `test_paid`. Customer collection details reside in D1. Check the merchant dashboard for refunds or disputes before fulfilment. Manage fulfilment, retention, inventory and refunds manually. The site does not automatically send order alerts.
+
+See [Razorpay Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/) and [webhook verification](https://razorpay.com/docs/webhooks/validate-test/).
+
+## Local database and verification
+
+```sh
+node node_modules/typescript/bin/tsc --noEmit
+node scripts/checkout-test.mjs
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_lazy_loa.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_nifty_nico_minoru.sql
+npm start
+```
+
+Apply each local migration once on a fresh database. The hosted deployment applies both tracked migrations separately. The offline checkout test uses simulated provider responses and in-memory SQLite. It does not submit a transaction.
+
+## Media
+
+The supplied images of the owner, storefront, interior, award and books were optimised as WebP files. The built-in ImageGen tool produced the main campaign images and two product sheets. See `IMAGE-PROMPTS.md` for the full prompts and paths. Outfit and DM Sans are served locally with their licenses under `public/fonts`.

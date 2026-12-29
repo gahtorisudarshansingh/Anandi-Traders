@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1798513640766,
+      "tag": "0000_lazy_loa",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798514648497,
+      "tag": "0001_nifty_nico_minoru",
+      "breakpoints": true
+    }
+  ]
+}
